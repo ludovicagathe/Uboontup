@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+GET_DIR_NAME=""
+get_dirname() {
+  local directory_name real_path path_links
+  
+  [[ -z "$1" ]] && echo "File or directory argument missing. Exiting." 1>&2 && return 1
+  
+  real_path="$(realpath $1)"
+  [[ "$?" -eq 1 ]] && echo "The file or directory provided does not exist" 1>&2 && return 1
+  path_links="$(stat -c %h -- ${real_path})"
+  [[ "${path_links}" -gt 1 ]] && echo "The file provided may be a hard link" 1>&2
+  
+  [[ -d "${real_path}" ]] && directory_name="${real_path}"
+  [[ -f "${real_path}" ]] && directory_name="$(dirname ${real_path})"
+  
+  [[ -z "${directory_name}" ]] && echo "Something went wrong when attempting to find the file's directory. Exiting." 1>&2 && return 1
+  GET_DIR_NAME="${directory_name}"
+  echo "${directory_name}" && return 0
+}
+
+! get_dirname && echo "1. PASSED: requires file or directory argument"
+! get_dirname /abc/def/ghi && echo "2. PASSED: fails on non-existing directory"
+get_dirname H 1>&2 && [[ "${GET_DIR_NAME}" == "/home/ludz" ]] && echo "3. PASSED: expands symlink"
+get_dirname ./H/ 1>&2 && [[ "${GET_DIR_NAME}" == "/home/ludz" ]] && echo "4. PASSED: expands symlink with ./"
+get_dirname t && [[ "${GET_DIR_NAME}" == "$(realpath $(dirname ${BASH_SOURCE[0]}))" ]] && echo "5. PASSED: warns on hard link to file"
+get_dirname "${BASH_SOURCE[0]}" && [[ "${GET_DIR_NAME}" == "/home/ludz/Perso/p/Upscaling" ]] && echo "6. PASSED: gets the calling script directory"
+get_dirname /home/ludz/Perso/p/Upscaling/upscale.py && [[ "${GET_DIR_NAME}" == "/home/ludz/Perso/p/Upscaling" ]] && echo "7. PASSED: extracts only directory from full file path"
+get_dirname /home/ludz/repos/ && [[ "${GET_DIR_NAME}" == "/home/ludz/repos" ]] && echo "8. PASSED: returns directory if only directory is provided"
+get_dirname /home/ludz/repos && [[ "${GET_DIR_NAME}" == "/home/ludz/repos" ]] && echo "9. PASSED: returns directory if only directory is provided, no trailing slash (/)"
