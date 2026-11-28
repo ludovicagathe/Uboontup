@@ -41,16 +41,61 @@ cd $PREV_DIR
 # INSTALL PACKAGES
 sudo apt update
 sudo apt upgrade
-sudo apt install build-essential software-properties-common gcc g++ perl make git curl wget gpg net-tools zip unzip ffmpeg ufw openssl dkms ubuntu-restricted-extras python3 htop tmux ca-certificates gnupg libguestfs-tools tuned
+sudo apt install build-essential software-properties-common gcc g++ perl make git curl wget gpg net-tools zip unzip ffmpeg ufw openssl dkms ubuntu-restricted-extras python3 htop tmux ca-certificates gnupg libguestfs-tools tuned tree
 sudo apt autoremove --purge -y
 
 # INSTALL NVM AND NODEJS
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 nvm install --lts
 
 # INSTALL TMUX PLUGINS
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+git clone https://github.com/catppuccin/tmux ~/.tmux/plugins/catppuccin
 ## Install plugins by pressing Ctrl+b -> I (capital i, as in Install) in tmux
+cat << "EOF" > "$HOME/.tmux.conf"
+# Ctrl+b
+
+# Custom behaviour
+set-option -sa terminal-overrides ",xterm*:Tc"
+set -g mouse on
+setw -g mode-keys vi
+set -g base-index 1
+set -g pane-base-index 1
+set-window-option -g pane-base-index 1
+set-option -g renumber-windows on
+set-option -g status-position top
+set -g set-clipboard on
+set -g default-terminal "tmux-256color"
+
+# Reload the configuration from the .conf file: Ctrl+b -> r
+unbind r
+bind r source-file ~/.tmux.conf
+
+# catppuccin configuration
+set -g @catppuccin_flavor "mocha"
+set -g @catppuccin_window_status_style "rounded"
+run ~/.tmux/plugins/tmux/catppuccin.tmux
+
+# List of plugins
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'tmux-plugins/tmux-sensible'
+
+# Other examples:
+# set -g @plugin 'github_username/plugin_name'
+# set -g @plugin 'github_username/plugin_name#branch'
+# set -g @plugin 'git@github.com:user/plugin'
+# set -g @plugin 'git@bitbucket.com:user/plugin'
+
+# Custom theme
+#run '~/.tmux/plugins/catppuccin/tmux/catppuccin.tmux'
+
+# Initialize TMUX plugin manager (keep this line at the very bottom of tmux.conf)
+run '~/.tmux/plugins/tpm/tpm'
+
+EOF
 echo "Please open tmux and press Ctrl+b -> I (capital i, as in Install) to install the plugins. After that, you can exit tmux by typing 'exit' or pressing Ctrl+d."
 read -n 1 -s -r -p $'Press any key to continue to launch tmux and install plugins\n'
 tmux
