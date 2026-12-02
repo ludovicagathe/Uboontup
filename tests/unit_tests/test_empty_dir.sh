@@ -6,7 +6,6 @@ source "$SCRIPT_DIR/lib/messages.sh"
 
 empty_dir() {
   local directory real_path ls_output scan_result
-  local empty=0
   
   [[ "$#" -eq 0 ]] && echo "File or directory argument missing. Exiting." 1>&2 && return 1
   
@@ -17,11 +16,9 @@ empty_dir() {
     [[ ! -d  "${real_path}" ]] && echo "Argument '${directory}' provided is not a regular directory. Exiting." 1>&2 && return 1
     ls_output="$(ls -A ${real_path})"
     scan_result="$?"
-    [[ "${scan_result}" -gt 0 ]] && echo "Error on accessing '${directory}'. Treating as empty." 1>&2 && empty=1 && break
-    [[ -z "${ls_output}" ]] && empty=1 && break
+    [[ "${scan_result}" -gt 0 ]] && echo "Error on accessing '${directory}'. Treat as not empty." 1>&2 && return 1
+    [[ -n "${ls_output}" ]] && return 2
   done
-  
-  [[ "${empty}" -eq 1 ]] && return 2
   
   return 0
 }

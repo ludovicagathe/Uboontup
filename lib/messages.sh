@@ -10,6 +10,19 @@ define_font_colours() { # Define font colours for outputting errors (red), warni
   NC='\033[0m' # No color
 }
 
+confirm() {
+  local answer
+  while true; do
+    read -r -p "$1 (y/n): " answer
+    case "$answer" in
+      [Yy]) return 0 ;;
+      [Nn]) return 1 ;;
+      '') return 0 ;;
+      *) echo "Please answer y or n." ;;
+    esac
+  done
+}
+
 critical_error() { # Flag and log a critical error to syslog and exit script. Expect a descriptive message as first argument.
   echo "$0:$1" >&2
   logger -t $(basename "$0") -p user.err $1
