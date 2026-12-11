@@ -27,7 +27,7 @@ assert() { # Test function requiring 3 arguments: 1. a string describing the tes
     EQUALS="-e"
   fi
   if [[ ${#} -gt 4 || ${#} -lt 3 ]]; then
-    echo -e "\033[1;31mThe number of arguments provided to the assert function should be 3 or 4\033[0m" >&2
+    echo -e "\033[1;91mThe number of arguments provided to the assert function should be 3 or 4\033[0m" >&2
     return 1
   fi
   if [[ "$EQUALS" == "-e" ]]; then
@@ -46,17 +46,17 @@ assert() { # Test function requiring 3 arguments: 1. a string describing the tes
     if [[ "${#EXPECTED}" -gt "$CHAR_LIMIT" ]]; then
       EXPECTED="${EXPECTED:0:$CHAR_LIMIT} (...)"
     fi
-    echo -e "\033[1;31mTEST: \033[0m${DESCRIPTION}: \033[1;31mFailed\033[0m"
+    echo -e "\033[1;91mTEST: \033[0m${DESCRIPTION}: \033[1;91mFailed\033[0m"
     echo -e "EXPECTED:\t${EXPECTED}"
     echo -e "RESULT:\t\t${RESULT}"
     return "$PASS"
   fi
-  echo -e "\033[1;32mTEST: \033[0m${DESCRIPTION}: \033[1;32mPassed\033[0m"
+  echo -e "\033[1;92mTEST: \033[0m${DESCRIPTION}: \033[1;92mPassed\033[0m"
   return "$PASS"
 }
 
 run_assert() { # Wrapper around the assert function, providing pre-test description for user input indication and/or instruction and providing a full test summary, stored in the LOGGING_STORE global variable. The LOGGING_STORE variable MUST be provided in the calling script.
-  echo -e "\033[1;33m## TEST:\033[0m $1" >&2
+  echo -e "\033[1;93m## TEST:\033[0m $1" >&2
   local RESULT=$(assert "$@")
   LOGGING_STORE="${LOGGING_STORE}\n${RESULT}"
 }

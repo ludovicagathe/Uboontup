@@ -3,10 +3,10 @@
 
 # FUNCTIONS
 define_font_colours() { # Define font colours for outputting errors (red), warnings(yellow), information (cyan) or confirmation (green)
-  RED='\033[1;31m' # Error
-  YELLOW='\033[1;33m' # Warning
-  CYAN='\033[0;36m' # In progress
-  GREEN='\033[1;32m' # Success
+  RED='\033[1;91m' # Error
+  YELLOW='\033[1;93m' # Warning
+  CYAN='\033[1;96m' # In progress
+  GREEN='\033[1;92m' # Success
   NC='\033[0m' # No color
 }
 
